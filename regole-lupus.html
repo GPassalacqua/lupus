@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Regole - Lupus in Tabula Multilingua</title>
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <link rel="stylesheet" href="style.css">
+  <style>
+  html, body {
+    overflow-y: auto !important;
+    height: auto !important;
+    padding: 15px;
+  }
+    .regole-box {
+      max-width: 760px;
+      margin: 20px auto;
+      padding: 20px;
+      background: #fff;
+      color: #111;
+      border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+      line-height: 1.55;
+    }
+    .regole-box h1, .regole-box h2, .regole-box h3 { color: #6d28d9; margin-top: 18px; }
+    .regole-box table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.92em; }
+    .regole-box th, .regole-box td { border: 1px solid #cbd5e1; padding: 8px; text-align: left; }
+    .regole-box th { background: #f3e8ff; }
+    .btn-torna { display: inline-block; padding: 8px 14px; background: #7c3aed; color: #fff; text-decoration: none; border-radius: 6px; font-weight: bold; }
+  </style>
+
+</head>
+<body>
+  <div class="regole-box">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+      <h1 data-ui style="margin:0;">Regole: Lupus in Tabula</h1>
+      <a href="javascript:window.close()" onclick="if(window.history.length>1){window.history.back();}" class="btn-torna" data-ui>Chiudi / Torna al Gioco</a>
+    </div>
+
+    <h2 data-ui>1. Obiettivo del Gioco</h2>
+    <p data-ui>Lupus in Tabula e un gioco di deduzione, bluff e collaborazione diviso in due fazioni segrete:</p>
+    <ul>
+      <li><b data-ui>Il Villaggio (Contadini e Ruoli Speciali):</b> <span data-ui>Non sanno chi siano gli altri. Devono scoprire i Lupi e mandarli al rogo di Giorno. Vincono quando tutti i Lupi sono eliminati.</span></li>
+      <li><b data-ui>Il Branco (I Lupi):</b> <span data-ui>Si conoscono tra loro. Sbranano gli abitanti di Notte e si fingono innocenti di Giorno. Vincono quando i Lupi vivi diventano pari o superiori agli Umani vivi.</span></li>
+    </ul>
+
+    <h2 data-ui>2. Ruoli per Numero di Giocatori</h2>
+    <table>
+      <thead>
+        <tr>
+          <th data-ui>Giocatori</th>
+          <th data-ui>Ruoli attivi in partita</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><b>30 - 34</b></td><td data-ui>5 Lupi, 2 Veggenti, 2 Guardie, 1 Medium, 1 Cacciatore, resto Contadini (19 - 23)</td></tr>
+        <tr><td><b>35 - 39</b></td><td data-ui>6 Lupi, 2 Veggenti, 2 Guardie, 2 Medium, 1 Cacciatore, resto Contadini (22 - 26)</td></tr>
+        <tr><td><b>40+</b></td><td data-ui>7 Lupi, 3 Veggenti, 3 Guardie, 2 Medium, 2 Cacciatori, resto Contadini (23+)</td></tr>
+      </tbody>
+    </table>
+
+    <h3 data-ui>Poteri dei Singoli Ruoli</h3>
+    <ul>
+      <li><b data-ui>Lupo:</b> <span data-ui>Ogni notte sceglie una vittima da sbranare. Se ci sono 2 o piu Lupi, di notte possono parlare nella chat segreta dei Lupi senza essere letti dal villaggio.</span></li>
+      <li><b data-ui>Contadino:</b> <span data-ui>Di notte dorme. Di giorno discute in chat e vota chi mandare al rogo.</span></li>
+      <li><b data-ui>Veggente (4+ giocatori):</b> <span data-ui>Ogni notte indaga su un giocatore e scopre in segreto se e un Lupo oppure no.</span></li>
+      <li><b data-ui>Guardia (5+ giocatori):</b> <span data-ui>Ogni notte protegge un giocatore: se i Lupi attaccano proprio lui, si salva.</span></li>
+      <li><b data-ui>Medium (6+ giocatori):</b> <span data-ui>Dalla seconda notte riceve un messaggio privato che rivela se il giocatore mandato al rogo il giorno prima era un Lupo o un Umano.</span></li>
+      <li><b data-ui>Cacciatore (7+ giocatori):</b> <span data-ui>Se viene sbranato o mandato al rogo, ha 15 secondi per sparare e portare con se un altro giocatore a sua scelta.</span></li>
+    </ul>
+
+    <h2 data-ui>3. Come si Svolge un Turno</h2>
+    <ul>
+      <li><b data-ui>Fase NOTTE:</b> <span data-ui>La chat pubblica e bloccata per i Contadini e gli altri ruoli umani (Silenzio Notturno). Solo Lupi, Veggente e Guardia agiscono cliccando sui pulsanti nel pannello.</span></li>
+      <li><b data-ui>Fase GIORNO:</b> <span data-ui>Tutti i vivi discutono nella propria lingua (tradotta in tempo reale) e cliccano su Vota accanto al giocatore sospetto. Quando tutti i vivi hanno votato, il Giorno termina subito.</span></li>
+      <li><b data-ui>Spettri (Eliminati):</b> <span data-ui>Chi viene eliminato non puo piu votare, ma puo continuare a scrivere nella Chat Spettri visibile solo agli altri eliminati.</span></li>
+    </ul>
+  </div>
+
+  <script src="lingue.js"></script>
+  <script src="ui-traduttore.js"></script>
+  <script>
+    window.addEventListener("DOMContentLoaded", () => {
+      if (typeof applicaLinguaInterfaccia === "function") {
+        applicaLinguaInterfaccia();
+      }
+    });
+  </script>
+</body>
+</html>

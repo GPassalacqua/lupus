@@ -1,0 +1,159 @@
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+
+html, body {
+    width: 100%;
+    height: 100%;
+    background: #0f172a;
+    color: #f8fafc;
+    overflow: hidden;
+}
+
+.overlay-accesso {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.96);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.box-accesso {
+    background: #1e293b;
+    border: 1px solid #334155;
+    padding: 1.8rem;
+    border-radius: 12px;
+    width: 90%;
+    max-width: 350px;
+    text-align: center;
+}
+
+.box-accesso h2 { color: #38bdf8; margin-bottom: 0.6rem; }
+.box-accesso p { color: #94a3b8; font-size: 0.9rem; margin-bottom: 1rem; }
+
+.box-accesso input, .box-accesso select {
+    width: 100%;
+    padding: 0.6rem;
+    margin-bottom: 0.8rem;
+    background: #0f172a;
+    border: 1px solid #334155;
+    color: #fff;
+    border-radius: 6px;
+}
+
+.layout-principale { display: flex; width: 100vw; height: 100vh; }
+
+.area-citta {
+    flex: 1;
+    position: relative;
+    background: #111827;
+    overflow: hidden;
+}
+
+#cittaCanvas { width: 100%; height: 100%; display: block; }
+
+.barra-azioni-citta {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    display: flex;
+    gap: 8px;
+    z-index: 10;
+}
+
+.barra-giocatori {
+    width: 175px;
+    height: 100vh;
+    background: #162032;
+    border-left: 1px solid #334155;
+    padding: 0.4rem;
+    overflow-y: auto;
+    flex-shrink: 0;
+}
+
+.barra-giocatori h4 {
+    font-size: 0.8rem;
+    color: #94a3b8;
+    border-bottom: 1px solid #334155;
+    padding-bottom: 0.3rem;
+    margin-bottom: 0.3rem;
+}
+
+.barra-giocatori ul { list-style: none; padding-bottom: 1rem; }
+.barra-giocatori li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.2rem 0.15rem;
+    border-bottom: 1px solid #1e293b;
+    font-size: 0.76rem;
+    gap: 4px;
+}
+
+.barra-giocatori li span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.btn-vota {
+    background: #ef4444;
+    padding: 0.15rem 0.35rem;
+    font-size: 0.7rem;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+
+.giocatore-morto { text-decoration: line-through; color: #64748b; }
+
+.barra-laterale {
+    width: 20%;
+    min-width: 220px;
+    background: #1e293b;
+    border-left: 1px solid #334155;
+    display: flex;
+    flex-direction: column;
+}
+
+.lat-alto { height: 22%; padding: 0.6rem; background: #0f172a; border-bottom: 1px solid #334155; }
+.riga-info { display: flex; justify-content: space-between; font-weight: bold; font-size: 0.9rem; margin-bottom: 0.4rem; }
+.box-ruolo { background: #1e293b; padding: 0.35rem; border-radius: 5px; font-size: 0.82rem; color: #fbbf24; margin-bottom: 0.4rem; text-align: center; }
+
+.lat-centro {
+    height: 48%;
+    padding: 0.6rem;
+    overflow-y: auto;
+    border-bottom: 1px solid #334155;
+    font-size: 0.82rem;
+    line-height: 1.4;
+}
+
+.lat-basso {
+    height: 30%;
+    padding: 0.6rem;
+    overflow-y: auto;
+    background: #162032;
+    font-size: 0.85rem;
+}
+
+.lat-basso small { color: #38bdf8; display: block; margin-bottom: 0.3rem; font-weight: bold; }
+
+button, .btn-regole {
+    border: none;
+    padding: 0.45rem 0.7rem;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 0.8rem;
+    color: white;
+    text-decoration: none;
+    display: inline-block;
+    text-align: center;
+}
+.btn-verde { background: #22c55e; width: 100%; }
+.barra-azioni-citta .btn-verde { width: auto; }
+.btn-blu { background: #3b82f6; }
+.btn-arancio { background: #f59e0b; }
+.btn-regole { background: #475569; width: 100%; }
+.btn-vota { background: #ef4444; padding: 0.2rem 0.45rem; font-size: 0.72rem; }

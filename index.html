@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lupus in Tabula</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div id="schermataAccesso" class="overlay-accesso">
+        <div class="box-accesso">
+            <h2>&#128058; Lupus in Tabula</h2>
+            <p id="msgAccesso">Controllo accesso in corso...</p>
+            <div id="formAccesso" style="display:none;">
+                <input type="text" id="inputNick" placeholder="Il tuo Nickname..." maxlength="18">
+                <select id="selectLingua">
+                    <option value="it">Italiano</option>
+                    <option value="en">English</option>
+                    <option value="es">Espanol</option>
+                    <option value="fr">Francais</option>
+                    <option value="de">Deutsch</option>
+                </select>
+                <button class="btn-verde" onclick="accediAlGioco()">Entra in Citta</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="schermataGioco" class="layout-principale" style="display:none;">
+        <div class="area-citta">
+            <canvas id="cittaCanvas"></canvas>
+            <div class="barra-azioni-citta">
+                <button id="btnAvviaPartita" class="btn-verde" onclick="avviaPartita()">&#9654; Avvia Partita</button>
+                <button id="btnAggiungiBot" class="btn-blu" onclick="aggiungiBot()">+ Aggiungi Bot</button>
+                <button id="btnTestFase" class="btn-arancio" onclick="forzaProssimaFase()">&#9193; Salta Fase (Test)</button>
+            </div>
+        </div>
+
+        <aside class="barra-giocatori">
+            <h4>&#128101; Cittadini</h4>
+            <ul id="listaNomiGiocatori"></ul>
+        </aside>
+
+        <aside class="barra-laterale">
+            <div class="lat-alto">
+                <div class="riga-info">
+                    <span id="labelFase">&#9728; Giorno 1</span>
+                    <span id="labelTimer">00:00</span>
+                </div>
+                <div class="box-ruolo" id="boxMioRuolo">Ruolo: In attesa</div>
+                <a href="regole-lupus.html" target="_blank" class="btn-regole">&#128214; Regole</a>
+            </div>
+            <div class="lat-centro" id="logGiocoScorrevole"></div>
+            <div class="lat-basso">
+                <small>&#127760; Avvisi (<span id="tagLinguaPlayer">IT</span>)</small>
+                <div id="boxMessaggiTradotti"></div>
+            </div>
+        </aside>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="lingue.js"></script>
+    <script src="traduttore.js"></script>
+    <script src="ui-traduttore.js"></script>
+    <script src="citta-mappa.js"></script>
+    <script src="citta-lupus.js"></script>
+    <script src="lupus_client.js"></script>
+</body>
+</html>
