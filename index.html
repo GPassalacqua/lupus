@@ -1,69 +1,130 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lupus in Tabula</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>Lupus in Tabula Multilingua</title>
+  <link rel="icon" type="image/svg+xml" href="logo-lupus.svg">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="/condivisi/chat-drawer.css">
 </head>
 <body>
-
-    <div id="schermataAccesso" class="overlay-accesso">
-        <div class="box-accesso">
-            <h2>&#128058; Lupus in Tabula</h2>
-            <p id="msgAccesso">Controllo accesso in corso...</p>
-            <div id="formAccesso" style="display:none;">
-                <input type="text" id="inputNick" placeholder="Il tuo Nickname..." maxlength="18">
-                <select id="selectLingua">
-                    <option value="it">Italiano</option>
-                    <option value="en">English</option>
-                    <option value="es">Espanol</option>
-                    <option value="fr">Francais</option>
-                    <option value="de">Deutsch</option>
-                </select>
-                <button class="btn-verde" onclick="accediAlGioco()">Entra in Citta</button>
-            </div>
+  <div class="layout-gioco">
+    <!-- AREA PRINCIPALE GIOCO (80% a sinistra) -->
+    <div id="area-principale-gioco" class="area-principale giorno">
+      <div class="barra-top-gioco">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <svg viewBox="0 0 64 64" width="40" height="40" style="flex-shrink:0;">
+            <rect x="2" y="2" width="60" height="60" rx="14" fill="#1e1b4b" stroke="#8b5cf6" stroke-width="2.5"/>
+            <circle cx="44" cy="20" r="10" fill="#fef08a" opacity="0.9"/>
+            <polygon points="18,24 22,8 30,20" fill="#475569"/>
+            <polygon points="46,24 42,8 34,20" fill="#475569"/>
+            <polygon points="16,24 32,16 48,24 44,44 32,54 20,44" fill="#334155"/>
+            <polygon points="24,36 32,32 40,36 36,48 28,48" fill="#64748b"/>
+            <polygon points="30,35 34,35 32,39" fill="#0f172a"/>
+            <polygon points="27,45 29,45 28,49" fill="#ffffff"/>
+            <polygon points="35,45 37,45 36,49" fill="#ffffff"/>
+            <polygon points="22,28 28,30 23,32" fill="#ef4444"/>
+            <polygon points="42,28 36,30 41,32" fill="#ef4444"/>
+          </svg>
+          <div>
+            <strong style="font-size:1.1em;" data-ui>Lupus in Tabula</strong>
+            <div id="lupus-info-fase" style="font-size:0.88em; margin-top:2px;">In attesa di giocatori al tavolo...</div>
+          </div>
         </div>
+        <div id="lupus-ruolo-badge" style="background:#7c3aed; padding:6px 12px; border-radius:6px; font-weight:bold; font-size:0.9em;">
+          Ruolo: in attesa
+        </div>
+      </div>
+
+      <!-- CITTA ANIMATA CON CASE E ROGO IN PIAZZA -->
+      <div style="width:100%; margin:6px 0; border-radius:10px; overflow:hidden; border:2px solid #334155; flex-shrink:0;">
+        <canvas id="canvas-citta-lupus" width="900" height="470" style="width:100%; height:auto; display:block;"></canvas>
+      </div>
+
+<!--      <div id="tavolo-giocatori" class="tavolo-giocatori"></div>  -->
     </div>
 
-    <div id="schermataGioco" class="layout-principale" style="display:none;">
-        <div class="area-citta">
-            <canvas id="cittaCanvas"></canvas>
-            <div class="barra-azioni-citta">
-                <button id="btnAvviaPartita" class="btn-verde" onclick="avviaPartita()">&#9654; Avvia Partita</button>
-                <button id="btnAggiungiBot" class="btn-blu" onclick="aggiungiBot()">+ Aggiungi Bot</button>
-                <button id="btnTestFase" class="btn-arancio" onclick="forzaProssimaFase()">&#9193; Salta Fase (Test)</button>
-            </div>
+    <!-- BARRA LATERALE DESTRA (20% divisa in 3 fasce) -->
+    <div class="sidebar-destra">
+      <!-- FASCIA 1: Comandi Gioco, Tavolo e Profilo -->
+      <div class="fascia-1-profilo">
+        <div style="display:flex; gap:4px; flex-wrap:wrap; margin-bottom:5px;">
+          <button type="button" id="btn-avvia-lupus" style="background:#16a34a; flex:1;" data-ui>Avvia</button>
+          <button type="button" id="btn-bot-lupus" style="background:#d97706;" data-ui>+ Bot (30)</button>
+          <button type="button" id="btn-nuovo-tavolo-lupus" style="background:#475569;" data-ui>+ Tavolo</button>
+          <button type="button" id="btn-profilo" data-ui>Profilo</button>
+          <button type="button" id="btn-condividi" data-ui>Invita</button>
+          <a href="regole-lupus.html" target="_blank" style="background:#0284c7; color:#fff; padding:5px 7px; border-radius:5px; text-decoration:none;" data-ui>Regole</a>
         </div>
+        <div style="display:flex; gap:4px;">
+          <select id="stanza" style="flex:1;"></select>
+          <select id="miaLingua" style="flex:1;"></select>
+        </div>
+      </div>
 
-        <aside class="barra-giocatori">
-            <h4>&#128101; Cittadini</h4>
-            <ul id="listaNomiGiocatori"></ul>
-        </aside>
+      <!-- FASCIA 2: Elenco completo e compatto di tutti i Giocatori -->
+      <div class="fascia-2-giocatori">
+        <div style="font-weight:bold; font-size:0.8em; margin-bottom:4px; display:flex; justify-content:space-between;">
+          <span data-ui>Abitanti del Villaggio</span>
+          <span id="conteggio-vivi-sidebar">0</span>
+        </div>
+        <div id="lista-giocatori-compatta"></div>
+        <div id="utenti-online" style="display:none;"></div>
+      </div>
 
-        <aside class="barra-laterale">
-            <div class="lat-alto">
-                <div class="riga-info">
-                    <span id="labelFase">&#9728; Giorno 1</span>
-                    <span id="labelTimer">00:00</span>
-                </div>
-                <div class="box-ruolo" id="boxMioRuolo">Ruolo: In attesa</div>
-                <a href="regole-lupus.html" target="_blank" class="btn-regole">&#128214; Regole</a>
-            </div>
-            <div class="lat-centro" id="logGiocoScorrevole"></div>
-            <div class="lat-basso">
-                <small>&#127760; Avvisi (<span id="tagLinguaPlayer">IT</span>)</small>
-                <div id="boxMessaggiTradotti"></div>
-            </div>
-        </aside>
+      <!-- FASCIA 3: 3 Pulsanti Donazione + Lista Amici -->
+      <div class="fascia-3-donazioni-amici">
+        <div class="barra-donazioni">
+          <a href="https://medicisenzafrontiere.it" target="_blank" rel="noopener" class="btn-dona sanita" title="Medici Senza Frontiere" data-ui>Sanita</a>
+          <a href="https://wikimedia.org" target="_blank" rel="noopener" class="btn-dona conoscenza" title="Wikipedia" data-ui>Conoscenza</a>
+          <a href="https://emergency.it" target="_blank" rel="noopener" class="btn-dona pace" title="Emergency" data-ui>Pace</a>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+          <b data-ui>I tuoi Amici:</b>
+          <button type="button" id="btn-aggiungi-amico-manuale" style="padding:2px 6px; font-size:0.8em;">+ Amico</button>
+        </div>
+        <div id="box-lista-amici"></div>
+      </div>
     </div>
+  </div>
 
-    <script src="/socket.io/socket.io.js"></script>
-    <script src="lingue.js"></script>
-    <script src="traduttore.js"></script>
-    <script src="ui-traduttore.js"></script>
-    <script src="citta-mappa.js"></script>
-    <script src="citta-lupus.js"></script>
-    <script src="lupus_client.js"></script>
+  <!-- MODULO CHAT MULTILINGUA SEPARATO (Attivabile con pulsante) -->
+  <button type="button" id="btn-apri-chat-gioco" class="btn-apri-chat-gioco">
+    <span>&#128172;</span>
+    <span data-ui>Chat</span>
+    <span id="badge-nuovi-msg" class="badge-nuovi-msg">0</span>
+  </button>
+
+  <div id="pannello-chat-flottante" class="pannello-chat-flottante">
+    <div class="header-chat-flottante">
+      <strong data-ui>&#127760; Chat Multilingua</strong>
+      <button type="button" id="btn-chiudi-chat-gioco" style="background:#dc2626; padding:2px 8px;">X</button>
+    </div>
+    <div id="chatBox"></div>
+    <div id="barraEmoji" style="margin-bottom:4px;"></div>
+    <div style="display:flex; gap:4px;">
+      <input type="text" id="msgInput" maxlength="250" placeholder="Discuti in chat...">
+      <button type="button" id="btnInvia" data-ui>Invia</button>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/ml-chat-it/lingue.js"></script>
+  <script src="/ml-chat-it/traduttore.js"></script>
+  <script src="/ml-chat-it/ui-traduttore.js"></script>
+  <script src="/ml-chat-it/emoji.js"></script>
+  <script src="/ml-chat-it/chat_identita.js"></script>
+  <script src="/ml-chat-it/chat_amici.js"></script>
+  <script src="/ml-chat-it/chat_avvio.js"></script>
+  <script src="/ml-chat-it/chat_modale.js"></script>
+  <script src="/ml-chat-it/chat_core.js"></script>
+  <script src="/ml-chat-it/chat_messaggi.js"></script>
+  <script src="/ml-chat-it/chat_ui.js"></script>
+  <script src="/condivisi/chat-drawer.js"></script>
+  <script src="citta-mappa.js"></script>
+  <script src="citta-lupus.js"></script>
+  <script src="lupus_client.js"></script>
+
 </body>
 </html>

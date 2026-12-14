@@ -9,15 +9,14 @@ const CittaLupus = {
   ultimoBruciatoOra: 0,
 
   avvia() {
-    this.canvas = document.getElementById("cittaCanvas");
+    this.canvas = document.getElementById("canvas-citta-lupus");
     if (!this.canvas) return;
     this.canvas.width = 900;
-    this.canvas.height = 430;
+    this.canvas.height = 380;
     this.ctx = this.canvas.getContext("2d");
     CittaMappa.inizializzaCase(this.canvas.width, this.canvas.height);
     requestAnimationFrame(() => this.ciclo());
   },
-
 
   aggiornaStato(stato) {
     if (!stato) return;
@@ -54,8 +53,8 @@ const CittaLupus = {
 
     if (faloInCorso && g.vivo) {
       const ang = Math.random() * Math.PI * 2;
-      attore.tx = 450 + Math.cos(ang) * 105;
-      attore.ty = 215 + Math.sin(ang) * 105;
+      attore.tx = 450 + Math.cos(ang) * 115;
+      attore.ty = 190 + Math.sin(ang) * 115;
       return;
     }
 
@@ -66,7 +65,7 @@ const CittaLupus = {
     }
 
     attore.tx = 120 + Math.random() * 660;
-    attore.ty = 90 + Math.random() * 250;
+    attore.ty = 85 + Math.random() * 210;
   },
 
   ciclo() {
@@ -77,20 +76,17 @@ const CittaLupus = {
 
     CittaMappa.disegnaSfondo(this.ctx, w, h, this.giocatori);
 
-    // 1. Disegna i cittadini di giorno (prima del buio)
     if (!isNotte) {
       this.giocatori.forEach((g) => {
         if (!g.vivo) return;
         const a = this.attori.get(g.id);
-        if (!a) return;
-        this.muoviEDisegnaAttore(a, g, false);
+        if (a) this.muoviEDisegnaAttore(a, g, false);
       });
     }
 
     CittaMappa.disegnaFalo(this.ctx, w, h);
     CittaMappa.disegnaOscurita(this.ctx, w, h, isNotte);
 
-    // 2. Di notte: rientro verso casa e movimento segreto dei soli Lupi sopra il buio
     if (isNotte) {
       this.giocatori.forEach((g) => {
         if (!g.vivo) return;
@@ -130,9 +126,9 @@ const CittaLupus = {
     this.ctx.stroke();
 
     this.ctx.fillStyle = "#ffffff";
-    this.ctx.font = "10px sans-serif";
+    this.ctx.font = "9px sans-serif";
     this.ctx.textAlign = "center";
-    this.ctx.fillText(g.nome.slice(0, 10), a.x, a.y - 10);
+    this.ctx.fillText(g.nome.slice(0, 10), a.x, a.y - 9);
   }
 };
 
