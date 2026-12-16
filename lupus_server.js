@@ -1,4 +1,4 @@
-/* lupus_server.js - Parte 1: Ruoli, stato, timer, Bot automatici e Cacciatore */
+/* Percorso: G:\MieiGiochi\lupus\lupus_server.js - Parte 1 */
 const partiteLupus = new Map();
 
 function calcolaRuoli(numeroGiocatori) {
@@ -51,6 +51,7 @@ function inviaStatoPubblico(io, stanza, partita) {
       mioRuolo: destinatario.ruolo,
       cacciatoreAttivoId: partita.cacciatoreAttivoId || null,
       bruciatoUltimo: partita.bruciatoUltimo || null,
+      colpitoCacciatore: partita.colpitoCacciatore || null,
       vincitore: partita.vincitore || null
     });
   });
@@ -96,7 +97,6 @@ function avviaTimerFase(io, stanza, partita) {
   partita.timer = setInterval(() => {
     partita.secondiRimasti--;
 
-    // Azione automatica Bot Lupi di notte dopo 8 secondi
     if (partita.fase === "Notte" && partita.secondiRimasti === 37 && !partita.azioniNotte.bersaglioLupo) {
       const vivi = partita.giocatori.filter((g) => g.vivo);
       const lupiBot = vivi.filter((g) => g.isBot && g.ruolo === "Lupo");
@@ -106,8 +106,7 @@ function avviaTimerFase(io, stanza, partita) {
       }
     }
 
-    // Voto graduale dei Bot ogni 2 secondi durante il giorno
-    if (partita.fase === "Giorno" && partita.secondiRimasti % 2 === 0 && partita.secondiRimasti < 86) {
+    if (partita.fase === "Giorno" && partita.secondiRimasti < 72) {
       eseguiUnVotoBot(io, stanza, partita);
     }
 
@@ -115,7 +114,7 @@ function avviaTimerFase(io, stanza, partita) {
       fermaTimer(partita);
       if (partita.fase === "Notte") risolviNotte(io, stanza, partita);
       else if (partita.fase === "Giorno") risolviGiorno(io, stanza, partita);
-      else if (partita.fase === "Cacciatore_Rogo") {
+      else if (partita.fase === "Rogo" || partita.fase === "Cacciatore_Rogo") {
         partita.cacciatoreAttivoId = null;
         avanzaDopoRogo(io, stanza, partita);
       }
@@ -125,11 +124,12 @@ function avviaTimerFase(io, stanza, partita) {
   }, 1000);
 }
 
-/* lupus_server.js - Parte 2: Risoluzione turni, Cacciatore ed eventi Socket */
+/* Percorso: G:\MieiGiochi\lupus\lupus_server.js - Parte 2 */
 function passaANotte(io, stanza, partita) {
   partita.fase = "Notte";
   partita.secondiRimasti = 45;
   partita.cacciatoreAttivoId = null;
+  partita.colpitoCacciatore = null;
   partita.azioniNotte = { bersaglioLupo: null, protettoGuardia: null, veggenteHaAgito: false };
   io.to(stanza).emit("avviso_stanza", "Scende la NOTTE (Giorno " + partita.giorno + "). I ruoli speciali agiscono...");
   inviaStatoPubblico(io, stanza, partita);
@@ -162,7 +162,7 @@ function risolviNotte(io, stanza, partita) {
   }
 
   partita.fase = "Giorno";
-  partita.secondiRimasti = 90;
+  partita.secondiRimasti = 75;
   partita.votiGiorno = new Map();
   io.to(stanza).emit("avviso_stanza", "E GIORNO! Discutete in chat e votate chi mandare al rogo.");
   inviaStatoPubblico(io, stanza, partita);
@@ -182,6 +182,13 @@ function avanzaDopoRogo(io, stanza, partita) {
   passaANotte(io, stanza, partita);
 }
 
+function avviaFaseSpettacoloRogo(io, stanza, partita, secondi = 16) {
+  partita.fase = "Rogo";
+  partita.secondiRimasti = secondi;
+  inviaStatoPubblico(io, stanza, partita);
+  avviaTimerFase(io, stanza, partita);
+}
+
 function risolviGiorno(io, stanza, partita) {
   const conteggio = new Map();
   for (const targetId of partita.votiGiorno.values()) {
@@ -197,7 +204,13 @@ function risolviGiorno(io, stanza, partita) {
     const condannato = partita.giocatori.find((g) => g.id === condannatoId && g.vivo);
     if (condannato) {
       condannato.vivo = false;
-      partita.bruciatoUltimo = { id: condannato.id, nome: condannato.nome, ora: Date.now() };
+      partita.colpitoCacciatore = null;
+      partita.bruciatoUltimo = {
+        id: condannato.id,
+        nome: condannato.nome,
+        ruolo: condannato.ruolo,
+        ora: Date.now()
+      };
       io.to(stanza).emit("avviso_stanza", "ROGO! " + condannato.nome + " (" + condannato.ruolo + ") viene bruciato in piazza!");
 
       if (condannato.ruolo === "Cacciatore") {
@@ -205,17 +218,23 @@ function risolviGiorno(io, stanza, partita) {
         if (condannato.isBot && vivi.length > 0) {
           const bersaglio = vivi[Math.floor(Math.random() * vivi.length)];
           bersaglio.vivo = false;
-          io.to(stanza).emit("avviso_stanza", "Ultimo colpo del Cacciatore " + condannato.nome + ": colpisce " + bersaglio.nome + "!");
+          partita.colpitoCacciatore = { id: bersaglio.id, nome: bersaglio.nome, ora: Date.now() };
+          io.to(stanza).emit("avviso_stanza", "SPARO! Ultimo colpo del Cacciatore " + condannato.nome + ": colpisce " + bersaglio.nome + "!");
+          avviaFaseSpettacoloRogo(io, stanza, partita, 16);
+          return;
         } else if (!condannato.isBot && vivi.length > 0) {
           partita.fase = "Cacciatore_Rogo";
-          partita.secondiRimasti = 20;
+          partita.secondiRimasti = 18;
           partita.cacciatoreAttivoId = condannato.id;
-          io.to(stanza).emit("avviso_stanza", condannato.nome + " era il CACCIATORE! Ha 20s per sparare l'ultimo colpo!");
+          io.to(stanza).emit("avviso_stanza", condannato.nome + " era il CACCIATORE! Ha 18s per sparare l'ultimo colpo!");
           inviaStatoPubblico(io, stanza, partita);
           avviaTimerFase(io, stanza, partita);
           return;
         }
       }
+
+      avviaFaseSpettacoloRogo(io, stanza, partita, 16);
+      return;
     }
   } else {
     io.to(stanza).emit("avviso_stanza", "Nessun accordo al villaggio: nessuno finisce al rogo oggi.");
@@ -223,7 +242,7 @@ function risolviGiorno(io, stanza, partita) {
   avanzaDopoRogo(io, stanza, partita);
 }
 
-function registraEventiLupus(io, socket, utentiConnessi) {
+function registraEventiLupus(io, socket, utentiConnessi, aggiornaUtentiStanza) {
   socket.on("lupus_avvia", () => {
     const u = utentiConnessi.get(socket.id);
     if (!u) return;
@@ -299,9 +318,10 @@ function registraEventiLupus(io, socket, utentiConnessi) {
 
     bersaglio.vivo = false;
     partita.cacciatoreAttivoId = null;
+    partita.colpitoCacciatore = { id: bersaglio.id, nome: bersaglio.nome, ora: Date.now() };
     fermaTimer(partita);
-    io.to(u.stanza).emit("avviso_stanza", "Ultimo colpo del Cacciatore! " + bersaglio.nome + " (" + bersaglio.ruolo + ") cade a terra!");
-    avanzaDopoRogo(io, u.stanza, partita);
+    io.to(u.stanza).emit("avviso_stanza", "SPARO! Ultimo colpo del Cacciatore! " + bersaglio.nome + " (" + bersaglio.ruolo + ") cade a terra!");
+    avviaFaseSpettacoloRogo(io, u.stanza, partita, 10);
   });
 
   socket.on("lupus_riempi_bot", () => {
@@ -311,14 +331,15 @@ function registraEventiLupus(io, socket, utentiConnessi) {
     let num = conteggio + 1;
     while (conteggio < 30) {
       const botId = "bot_" + num + "_" + Date.now();
-      utentiConnessi.set(botId, { id: botId, nome: "Cittadino_" + num, stanza: u.stanza, lingua: "it", isBot: true });
+      utentiConnessi.set(botId, { id: botId, nome: "Citt_" + num, stanza: u.stanza, lingua: "it", isBot: true });
       conteggio++;
       num++;
     }
     const listaPre = Array.from(utentiConnessi.values())
-    .filter((x) => x.stanza === u.stanza)
-    .map((x) => ({ id: x.id, nome: x.nome, vivo: true, voti: 0 }));
+      .filter((x) => x.stanza === u.stanza)
+      .map((x) => ({ id: x.id, nome: x.nome, vivo: true, voti: 0 }));
     io.to(u.stanza).emit("lupus_anteprima_stanza", listaPre);
+    if (typeof aggiornaUtentiStanza === "function") aggiornaUtentiStanza(u.stanza);
     io.to(u.stanza).emit("avviso_stanza", "Citta completata con 30 abitanti pronta per il via!");
   });
 }
@@ -336,20 +357,31 @@ function gestisciUscitaLupus(io, socketId, stanza) {
   }
 }
 
+/* Percorso: G:\MieiGiochi\lupus\lupus_server.js - Parte 3 (fine file) */
 function instradaMessaggioLupus(io, socket, stanza, pacchetto) {
   const partita = partiteLupus.get(stanza);
   if (!partita || !partita.attiva) return false;
   const mittente = partita.giocatori.find((g) => g.id === socket.id);
-  if (!mittente) { socket.emit("errore_chat", "Partita in corso: attendi la fine."); return true; }
+  if (!mittente) {
+    socket.emit("errore_chat", "Partita in corso: attendi la fine.");
+    return true;
+  }
   if (!mittente.vivo) {
-    pacchetto.mittente = "[SPETTRO] " + pacchetto.mittente;
-    partita.giocatori.forEach((g) => { if (!g.vivo && g.id !== socket.id) io.to(g.id).emit("nuovo_messaggio", pacchetto); });
+    pacchetto.mittente = "(SPETTRO) " + pacchetto.mittente;
+    partita.giocatori.forEach((g) => {
+      if (!g.vivo && g.id !== socket.id) io.to(g.id).emit("nuovo_messaggio", pacchetto);
+    });
     return true;
   }
   if (partita.fase === "Notte") {
-    if (mittente.ruolo !== "Lupo") { socket.emit("errore_chat", "E notte! Dormi fino all'alba."); return true; }
-    pacchetto.mittente = "[LUPI] " + pacchetto.mittente;
-    partita.giocatori.forEach((g) => { if (g.vivo && g.ruolo === "Lupo" && g.id !== socket.id) io.to(g.id).emit("nuovo_messaggio", pacchetto); });
+    if (mittente.ruolo !== "Lupo") {
+      socket.emit("errore_chat", "E notte! Dormi fino all'alba.");
+      return true;
+    }
+    pacchetto.mittente = "(LUPI) " + pacchetto.mittente;
+    partita.giocatori.forEach((g) => {
+      if (g.vivo && g.ruolo === "Lupo" && g.id !== socket.id) io.to(g.id).emit("nuovo_messaggio", pacchetto);
+    });
     return true;
   }
   return false;
@@ -360,5 +392,9 @@ function isPartitaLupusAttiva(stanza) {
   return Boolean(p && p.attiva);
 }
 
-module.exports = { registraEventiLupus, gestisciUscitaLupus, instradaMessaggioLupus, isPartitaLupusAttiva };
-
+module.exports = {
+  registraEventiLupus,
+  gestisciUscitaLupus,
+  instradaMessaggioLupus,
+  isPartitaLupusAttiva
+};

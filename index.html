@@ -1,16 +1,15 @@
 <!DOCTYPE html>
 <html lang="it">
+<!-- Percorso: G:\MieiGiochi\lupus\index.html -->
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
   <title>Lupus in Tabula Multilingua</title>
   <link rel="icon" type="image/svg+xml" href="logo-lupus.svg">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="/condivisi/chat-drawer.css">
 </head>
 <body>
   <div class="layout-gioco">
-    <!-- AREA PRINCIPALE GIOCO (80% a sinistra) -->
     <div id="area-principale-gioco" class="area-principale giorno">
       <div class="barra-top-gioco">
         <div style="display:flex; align-items:center; gap:10px;">
@@ -37,17 +36,17 @@
         </div>
       </div>
 
-      <!-- CITTA ANIMATA CON CASE E ROGO IN PIAZZA -->
-      <div style="width:100%; margin:6px 0; border-radius:10px; overflow:hidden; border:2px solid #334155; flex-shrink:0;">
-        <canvas id="canvas-citta-lupus" width="900" height="470" style="width:100%; height:auto; display:block;"></canvas>
+      <div id="banner-ordine-gioco" style="margin-top:6px; padding:6px 12px; background:rgba(30, 58, 138, 0.9); color:#fef08a; border:1px solid #60a5fa; border-radius:6px; font-size:0.88em; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <span id="testo-ordine-visibile">Nessun ordine fissato nella stanza.</span>
+        <button type="button" id="btn-fissa-ordine-lupus" style="background:#2563eb; padding:3px 8px; font-size:0.85em; white-space:nowrap;">Fissa Ordine</button>
       </div>
 
-<!--      <div id="tavolo-giocatori" class="tavolo-giocatori"></div>  -->
+      <div style="width:100%; margin:6px 0; border-radius:10px; overflow:hidden; border:2px solid #334155; flex-shrink:0;">
+        <canvas id="canvas-citta-lupus" width="900" height="380" style="width:100%; height:auto; display:block;"></canvas>
+      </div>
     </div>
 
-    <!-- BARRA LATERALE DESTRA (20% divisa in 3 fasce) -->
     <div class="sidebar-destra">
-      <!-- FASCIA 1: Comandi Gioco, Tavolo e Profilo -->
       <div class="fascia-1-profilo">
         <div style="display:flex; gap:4px; flex-wrap:wrap; margin-bottom:5px;">
           <button type="button" id="btn-avvia-lupus" style="background:#16a34a; flex:1;" data-ui>Avvia</button>
@@ -56,6 +55,7 @@
           <button type="button" id="btn-profilo" data-ui>Profilo</button>
           <button type="button" id="btn-condividi" data-ui>Invita</button>
           <a href="regole-lupus.html" target="_blank" style="background:#0284c7; color:#fff; padding:5px 7px; border-radius:5px; text-decoration:none;" data-ui>Regole</a>
+          <a href="/hub/" id="btn-torna-hub" style="background:#0f766e; color:#fff; padding:5px 7px; border-radius:5px; text-decoration:none;" data-ui>Sala Giochi</a>
         </div>
         <div style="display:flex; gap:4px;">
           <select id="stanza" style="flex:1;"></select>
@@ -63,7 +63,6 @@
         </div>
       </div>
 
-      <!-- FASCIA 2: Elenco completo e compatto di tutti i Giocatori -->
       <div class="fascia-2-giocatori">
         <div style="font-weight:bold; font-size:0.8em; margin-bottom:4px; display:flex; justify-content:space-between;">
           <span data-ui>Abitanti del Villaggio</span>
@@ -73,7 +72,6 @@
         <div id="utenti-online" style="display:none;"></div>
       </div>
 
-      <!-- FASCIA 3: 3 Pulsanti Donazione + Lista Amici -->
       <div class="fascia-3-donazioni-amici">
         <div class="barra-donazioni">
           <a href="https://medicisenzafrontiere.it" target="_blank" rel="noopener" class="btn-dona sanita" title="Medici Senza Frontiere" data-ui>Sanita</a>
@@ -89,16 +87,14 @@
     </div>
   </div>
 
-  <!-- MODULO CHAT MULTILINGUA SEPARATO (Attivabile con pulsante) -->
   <button type="button" id="btn-apri-chat-gioco" class="btn-apri-chat-gioco">
-    <span>&#128172;</span>
-    <span data-ui>Chat</span>
+    <span>Chat</span>
     <span id="badge-nuovi-msg" class="badge-nuovi-msg">0</span>
   </button>
 
   <div id="pannello-chat-flottante" class="pannello-chat-flottante">
     <div class="header-chat-flottante">
-      <strong data-ui>&#127760; Chat Multilingua</strong>
+      <strong data-ui>Chat Multilingua</strong>
       <button type="button" id="btn-chiudi-chat-gioco" style="background:#dc2626; padding:2px 8px;">X</button>
     </div>
     <div id="chatBox"></div>
@@ -110,21 +106,36 @@
   </div>
 
   <script src="/socket.io/socket.io.js"></script>
-  <script src="/ml-chat-it/lingue.js"></script>
-  <script src="/ml-chat-it/traduttore.js"></script>
-  <script src="/ml-chat-it/ui-traduttore.js"></script>
-  <script src="/ml-chat-it/emoji.js"></script>
-  <script src="/ml-chat-it/chat_identita.js"></script>
-  <script src="/ml-chat-it/chat_amici.js"></script>
-  <script src="/ml-chat-it/chat_avvio.js"></script>
-  <script src="/ml-chat-it/chat_modale.js"></script>
-  <script src="/ml-chat-it/chat_core.js"></script>
-  <script src="/ml-chat-it/chat_messaggi.js"></script>
-  <script src="/ml-chat-it/chat_ui.js"></script>
-  <script src="/condivisi/chat-drawer.js"></script>
+
+  <script>
+    (function () {
+      const BASE_LIB = "https://" + "gpass.altervista" + ".org/lib_chat/";
+      const linkCss = document.createElement("link");
+      linkCss.rel = "stylesheet";
+      linkCss.href = BASE_LIB + "chat-drawer.css";
+      document.head.appendChild(linkCss);
+
+      const elencoJs = new Array(
+        "lingue.js", "traduttore.js", "ui-traduttore.js", "emoji.js", "avatar.js",
+        "chat_identita.js", "chat_amici.js", "chat_avvio.js", "chat_modale.js",
+        "chat_core.js", "chat_messaggi.js", "gioco-traduttore.js", "chat_ui.js",
+        "chat-drawer.js"
+      );
+
+      function caricaProssimo(idx) {
+        if (idx >= elencoJs.length) return;
+        const s = document.createElement("script");
+        s.src = BASE_LIB + elencoJs.at(idx);
+        s.onload = () => caricaProssimo(idx + 1);
+        document.body.appendChild(s);
+      }
+      caricaProssimo(0);
+    })();
+  </script>
+
+  <script src="lupus_audio.js"></script>
   <script src="citta-mappa.js"></script>
   <script src="citta-lupus.js"></script>
   <script src="lupus_client.js"></script>
-
 </body>
 </html>

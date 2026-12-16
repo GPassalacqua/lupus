@@ -1,10 +1,16 @@
-/* lupus_client.js - Tavolo 80%, lista cliccabile 20% e colpo del Cacciatore */
+/* Percorso: G:\MieiGiochi\lupus\lupus_client.js */
 (function () {
   let mioRuoloLupus = null;
-  const ICONA_SOLE = "&#9728;";
-  const ICONA_LUNA = "&#127769;";
-  const ICONA_TESCHIO = "&#128128;";
-  const ICONA_FUOCO = "&#128293;";
+
+  function sbloccaChatGioco(abilitata, placeholderTesto) {
+    const inp = document.getElementById("msgInput");
+    const btn = document.getElementById("btnInvia");
+    if (inp) {
+      inp.disabled = !abilitata;
+      if (placeholderTesto) inp.placeholder = placeholderTesto;
+    }
+    if (btn) btn.disabled = !abilitata;
+  }
 
   function creaStanzaLupusPersonalizzata() {
     if (!window.socket || typeof mioProfilo === "undefined" || !mioProfilo.registrato) return;
@@ -64,10 +70,43 @@
     if (!window.socket && typeof io === "function") window.socket = io();
     if (!window.socket) { setTimeout(collegaSocketLupus, 200); return; }
 
+/* Percorso: G:\MieiGiochi\lupus\lupus_client.js (solo blocco ordine_stanza) */
+    const btnOrdineLupus = document.getElementById("btn-fissa-ordine-lupus");
+    if (btnOrdineLupus) {
+      btnOrdineLupus.addEventListener("click", () => {
+        const nuovoTesto = prompt("Scrivi l'ordine o avviso per tutti nella stanza (lascia vuoto per cancellare):");
+        if (nuovoTesto === null) return;
+        window.socket.emit("imposta_ordine", nuovoTesto.trim() || null);
+      });
+    }
+
+/* Percorso: G:\MieiGiochi\lupus\lupus_client.js (solo listener ordine_stanza) */
+    window.socket.on("ordine_stanza", async (datiOrdine) => {
+      const spanOrdine = document.getElementById("testo-ordine-visibile");
+      if (!spanOrdine) return;
+
+      const testoGrezzo = typeof datiOrdine === "string"
+        ? datiOrdine
+        : (datiOrdine && datiOrdine.testo ? datiOrdine.testo : "");
+
+      if (!testoGrezzo) {
+        spanOrdine.textContent = "Nessun ordine fissato nella stanza.";
+        return;
+      }
+
+      const lingua = (typeof mioProfilo !== "undefined" && mioProfilo.lingua) ? mioProfilo.lingua : "it";
+      const testo = typeof traduciTestoGioco === "function"
+        ? await traduciTestoGioco(testoGrezzo, lingua)
+        : testoGrezzo;
+
+      spanOrdine.innerHTML = "<b>ORDINE:</b> " + testo;
+    });
+
     window.socket.on("ingresso_confermato", () => {
       mioRuoloLupus = null;
       const badge = document.getElementById("lupus-ruolo-badge");
       if (badge) badge.textContent = "In attesa di inizio partita...";
+      sbloccaChatGioco(true, "Scrivi un messaggio nella stanza...");
     });
 
     window.socket.on("lupus_tuo_ruolo", (ruolo) => {
@@ -83,6 +122,7 @@
 
     window.socket.on("lupus_anteprima_stanza", (lista) => {
       aggiornaListaSidebar(lista);
+      sbloccaChatGioco(true, "Discuti con gli abitanti...");
     });
 
     window.socket.on("lupus_stato", (stato) => {
@@ -99,6 +139,7 @@
         if (area80) { area80.classList.remove("notte"); area80.classList.add("giorno"); }
         if (btnAvvia) btnAvvia.style.display = "inline-block";
         if (btnBot) btnBot.style.display = "inline-block";
+        sbloccaChatGioco(true, "Discuti in sala d'attesa...");
         info.innerHTML = stato.vincitore
           ? `<b data-ui>Partita terminata! Vincitori:</b> <b>${stato.vincitore}</b>`
           : `<span data-ui>In attesa di giocatori al tavolo (minimo 4)...</span>`;
@@ -108,28 +149,36 @@
 
       if (btnAvvia) btnAvvia.style.display = "none";
       if (btnBot) btnBot.style.display = "none";
-      if (typeof annullaSussurro === "function") annullaSussurro();
 
+      const isNotte = stato.fase === "Notte";
       if (area80) {
-        area80.classList.toggle("notte", stato.fase === "Notte");
-        area80.classList.toggle("giorno", stato.fase !== "Notte");
+        area80.classList.toggle("notte", isNotte);
+        area80.classList.toggle("giorno", !isNotte);
       }
 
       const ioGioco = stato.giocatori.find((g) => g.id === window.socket.id);
       const sonoVivo = ioGioco && ioGioco.vivo;
       const sonoCacciatoreAlRogo = stato.fase === "Cacciatore_Rogo" && stato.cacciatoreAttivoId === window.socket.id;
-      const iconaFase = stato.fase === "Notte" ? ICONA_LUNA : (stato.fase === "Cacciatore_Rogo" ? ICONA_FUOCO : ICONA_SOLE);
+
+      if (!isNotte) {
+        sbloccaChatGioco(true, sonoVivo ? "Discuti in piazza..." : "Parla con gli altri spettri...");
+      } else if (sonoVivo && mioRuoloLupus === "Lupo") {
+        sbloccaChatGioco(true, "Chat segreta dei Lupi...");
+      } else {
+        sbloccaChatGioco(false, "E notte! Attendi l'alba...");
+      }
 
       let istruzioneAzione = "";
       if (sonoCacciatoreAlRogo) istruzioneAzione = ` - <b style="color:#facc15;">CLICCA UN NOME IN LISTA PER SPARARE!</b>`;
+      else if (stato.fase === "Rogo") istruzioneAzione = ` - <b style="color:#fb923c;">ROGO IN PIAZZA!</b>`;
       else if (sonoVivo && stato.fase === "Giorno") istruzioneAzione = ` - <span style="color:#fde047;">Clicca un nome a destra per votare</span>`;
-      else if (sonoVivo && stato.fase === "Notte" && (mioRuoloLupus === "Lupo" || mioRuoloLupus === "Veggente" || mioRuoloLupus === "Guardia")) {
+      else if (sonoVivo && isNotte && (mioRuoloLupus === "Lupo" || mioRuoloLupus === "Veggente" || mioRuoloLupus === "Guardia")) {
         istruzioneAzione = ` - <span style="color:#c4b5fd;">Clicca un nome a destra (${mioRuoloLupus})</span>`;
       }
 
-      info.innerHTML = `${iconaFase} <b>${stato.fase}</b> (Giorno ${stato.giorno}) - <b id="lupus-timer">${stato.secondiRimasti}s</b>`
+      info.innerHTML = `<b>${stato.fase}</b> (Giorno ${stato.giorno}) - <b id="lupus-timer">${stato.secondiRimasti}s</b>`
         + istruzioneAzione
-        + (!sonoVivo && !sonoCacciatoreAlRogo ? ` - <span style="color:#ef4444; font-weight:bold;">${ICONA_TESCHIO} Eliminato</span>` : "");
+        + (!sonoVivo && !sonoCacciatoreAlRogo ? ` - <span style="color:#ef4444; font-weight:bold;">Eliminato</span>` : "");
 
       const boxSidebar = document.getElementById("lista-giocatori-compatta");
       const countSpan = document.getElementById("conteggio-vivi-sidebar");
@@ -145,7 +194,7 @@
           if (g.vivo && !isMe) {
             if (sonoCacciatoreAlRogo) azioneClick = () => window.socket.emit("lupus_colpo_cacciatore", g.id);
             else if (sonoVivo && stato.fase === "Giorno") azioneClick = () => window.socket.emit("lupus_vota_giorno", g.id);
-            else if (sonoVivo && stato.fase === "Notte" && (mioRuoloLupus === "Lupo" || mioRuoloLupus === "Veggente" || mioRuoloLupus === "Guardia")) {
+            else if (sonoVivo && isNotte && (mioRuoloLupus === "Lupo" || mioRuoloLupus === "Veggente" || mioRuoloLupus === "Guardia")) {
               azioneClick = () => window.socket.emit("lupus_azione_notte", g.id);
             }
           }
