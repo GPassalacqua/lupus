@@ -246,13 +246,28 @@ function registraEventiLupus(io, socket, utentiConnessi, aggiornaUtentiStanza) {
   socket.on("lupus_avvia", () => {
     const u = utentiConnessi.get(socket.id);
     if (!u) return;
-    const attuale = partiteLupus.get(u.stanza);
-    if (attuale && attuale.attiva) return;
 
-    const presenti = Array.from(utentiConnessi.values()).filter((item) => item.stanza === u.stanza);
+    const attuale = partiteLupus.get(u.stanza);
+    if (attuale && attuale.attiva) {
+      const umaniAncoraPresenti = attuale.giocatori.some(
+        (g) => !g.isBot && utentiConnessi.has(g.id)
+      );
+      if (umaniAncoraPresenti) return;
+      fermaTimer(attuale);
+      partiteLupus.delete(u.stanza);
+    }
+
+    let presenti = Array.from(utentiConnessi.values()).filter((item) => item.stanza === u.stanza);
     if (presenti.length < 4) {
-      socket.emit("errore_chat", "Servono almeno 4 giocatori (o Bot) per iniziare Lupus!");
-      return;
+      let num = presenti.length + 1;
+      while (presenti.length < 10) {
+        const botId = "bot_" + num + "_" + Date.now();
+        const nuovoBot = { id: botId, nome: "Abitante " + num, stanza: u.stanza, lingua: "it", isBot: true };
+        utentiConnessi.set(botId, nuovoBot);
+        presenti.push(nuovoBot);
+        num++;
+      }
+      if (typeof aggiornaUtentiStanza === "function") aggiornaUtentiStanza(u.stanza);
     }
 
     const ruoli = calcolaRuoli(presenti.length);
@@ -331,7 +346,7 @@ function registraEventiLupus(io, socket, utentiConnessi, aggiornaUtentiStanza) {
     let num = conteggio + 1;
     while (conteggio < 30) {
       const botId = "bot_" + num + "_" + Date.now();
-      utentiConnessi.set(botId, { id: botId, nome: "Citt_" + num, stanza: u.stanza, lingua: "it", isBot: true });
+      utentiConnessi.set(botId, { id: botId, nome: "Abitante " + num, stanza: u.stanza, lingua: "it", isBot: true });
       conteggio++;
       num++;
     }
@@ -351,10 +366,17 @@ function gestisciUscitaLupus(io, socketId, stanza) {
   if (g) {
     g.vivo = false;
     io.to(stanza).emit("avviso_stanza", g.nome + " (" + g.ruolo + ") ha abbandonato.");
-    const win = controllaVittoria(partita);
-    if (win) { fermaTimer(partita); partita.attiva = false; partita.vincitore = win; }
-    inviaStatoPubblico(io, stanza, partita);
   }
+  const umaniAncoraVivi = partita.giocatori.some((x) => !x.isBot && x.vivo);
+  if (!umaniAncoraVivi) {
+    fermaTimer(partita);
+    partita.attiva = false;
+    partiteLupus.delete(stanza);
+    return;
+  }
+  const win = controllaVittoria(partita);
+  if (win) { fermaTimer(partita); partita.attiva = false; partita.vincitore = win; }
+  inviaStatoPubblico(io, stanza, partita);
 }
 
 /* Percorso: G:\MieiGiochi\lupus\lupus_server.js - Parte 3 (fine file) */
