@@ -66,11 +66,52 @@
     });
   }
 
-  function collegaSocketLupus() {
-    if (!window.socket && typeof io === "function") window.socket = io();
-    if (!window.socket) { setTimeout(collegaSocketLupus, 200); return; }
+    let tentativiAttesaSocket = 0;
 
-/* Percorso: G:\MieiGiochi\lupus\lupus_client.js (solo blocco ordine_stanza) */
+  function inviaAccessoInizialeLupus() {
+    if (window.accessoLupusInviato) return;
+    const params = new URLSearchParams(window.location.search);
+    const nickUrl = (params.get("nick") || "").trim().slice(0, 15);
+    const langUrl = (params.get("lang") || "it").trim().toLowerCase();
+    const stanzaUrl = (params.get("stanza") || "Generale").trim().slice(0, 25);
+
+    const nomeFinale = nickUrl || (typeof mioProfilo !== "undefined" && mioProfilo.nome ? mioProfilo.nome : "Ospite");
+    const linguaFinale = langUrl || (typeof mioProfilo !== "undefined" && mioProfilo.lingua ? mioProfilo.lingua : "it");
+
+    window.accessoLupusInviato = true;
+    window.socket.emit("registra_e_entra", {
+      nome: nomeFinale,
+      userPass: "",
+      browserId: typeof ottieniBrowserId === "function" ? ottieniBrowserId() : "",
+      lingua: linguaFinale,
+      avatar: (typeof mioProfilo !== "undefined" && mioProfilo.avatar) ? mioProfilo.avatar : "",
+      cambiaAvatar: false,
+      stanza: stanzaUrl,
+      password: "",
+      creaNuova: stanzaUrl !== "Generale"
+    });
+  }
+
+  function collegaSocketLupus() {
+    if (!window.socket && tentativiAttesaSocket < 15) {
+      tentativiAttesaSocket++;
+      setTimeout(collegaSocketLupus, 200);
+      return;
+    }
+    if (!window.socket && typeof io === "function") {
+      window.socket = io();
+    }
+    if (!window.socket) {
+      setTimeout(collegaSocketLupus, 200);
+      return;
+    }
+
+    if (window.socket.connected) {
+      inviaAccessoInizialeLupus();
+    } else {
+      window.socket.once("connect", inviaAccessoInizialeLupus);
+    }
+
     const btnOrdineLupus = document.getElementById("btn-fissa-ordine-lupus");
     if (btnOrdineLupus) {
       btnOrdineLupus.addEventListener("click", () => {
@@ -80,7 +121,6 @@
       });
     }
 
-/* Percorso: G:\MieiGiochi\lupus\lupus_client.js (solo listener ordine_stanza) */
     window.socket.on("ordine_stanza", async (datiOrdine) => {
       const spanOrdine = document.getElementById("testo-ordine-visibile");
       if (!spanOrdine) return;
