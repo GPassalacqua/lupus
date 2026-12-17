@@ -66,7 +66,7 @@
     });
   }
 
-    let tentativiAttesaSocket = 0;
+  let tentativiAttesaSocket = 0;
 
   function inviaAccessoInizialeLupus() {
     if (window.accessoLupusInviato) return;
@@ -93,17 +93,21 @@
   }
 
   function collegaSocketLupus() {
-    if (!window.socket && tentativiAttesaSocket < 15) {
+    if (!window.socket && tentativiAttesaSocket < 20) {
       tentativiAttesaSocket++;
-      setTimeout(collegaSocketLupus, 200);
+      setTimeout(collegaSocketLupus, 250);
       return;
     }
     if (!window.socket && typeof io === "function") {
       window.socket = io();
     }
     if (!window.socket) {
-      setTimeout(collegaSocketLupus, 200);
+      setTimeout(collegaSocketLupus, 250);
       return;
+    }
+
+    if (typeof altriUtentiPresenti !== "undefined") {
+      altriUtentiPresenti = true;
     }
 
     if (window.socket.connected) {
@@ -120,6 +124,10 @@
         window.socket.emit("imposta_ordine", nuovoTesto.trim() || null);
       });
     }
+
+    window.socket.on("utenti_stanza", () => {
+      if (typeof altriUtentiPresenti !== "undefined") altriUtentiPresenti = true;
+    });
 
     window.socket.on("ordine_stanza", async (datiOrdine) => {
       const spanOrdine = document.getElementById("testo-ordine-visibile");
@@ -253,8 +261,118 @@
     });
   }
 
+  function inizializzaChatELingueLupus() {
+    const btnApriChat = document.getElementById("btn-apri-chat-gioco");
+    const btnChiudiChat = document.getElementById("btn-chiudi-chat-gioco");
+    const pannelloChat = document.getElementById("pannello-chat-flottante");
+
+    if (btnApriChat && pannelloChat && !btnApriChat.dataset.drawerCollegato) {
+      btnApriChat.dataset.drawerCollegato = "1";
+      btnApriChat.addEventListener("click", () => {
+        const aperto = pannelloChat.style.display === "flex" || pannelloChat.classList.contains("aperto");
+        if (aperto) {
+          pannelloChat.style.display = "none";
+          pannelloChat.classList.remove("aperto");
+        } else {
+          pannelloChat.style.display = "flex";
+          pannelloChat.classList.add("aperto");
+          const badge = document.getElementById("badge-nuovi-msg");
+          if (badge) badge.textContent = "0";
+        }
+      });
+    }
+
+    if (btnChiudiChat && pannelloChat && !btnChiudiChat.dataset.drawerCollegato) {
+      btnChiudiChat.dataset.drawerCollegato = "1";
+      btnChiudiChat.addEventListener("click", () => {
+        pannelloChat.style.display = "none";
+        pannelloChat.classList.remove("aperto");
+      });
+    }
+
+    const selLingua = document.getElementById("miaLingua");
+    if (selLingua && selLingua.options.length === 0) {
+      if (typeof generaOpzioniLingueHTML === "function") {
+        selLingua.innerHTML = generaOpzioniLingueHTML();
+      } else if (typeof popolaSelectLingue === "function") {
+        popolaSelectLingue("it");
+      }
+      const params = new URLSearchParams(window.location.search);
+      const langIniziale = (params.get("lang") || "it").toLowerCase();
+      if (selLingua.options.length > 0) {
+        selLingua.value = langIniziale;
+      }
+      selLingua.addEventListener("change", () => {
+        const scelta = selLingua.value;
+        if (typeof mioProfilo !== "undefined") mioProfilo.lingua = scelta;
+        if (window.socket) window.socket.emit("cambia_lingua", scelta);
+        if (typeof applicaLinguaInterfaccia === "function") {
+          applicaLinguaInterfaccia(scelta, false);
+        }
+      });
+    }
+
+    const inp = document.getElementById("msgInput");
+    const btn = document.getElementById("btnInvia");
+    const box = document.getElementById("chatBox");
+
+    async function spedisciMessaggioLupus() {
+      if (!inp || inp.disabled) return;
+      const testo = inp.value.trim();
+      if (!testo || !window.socket) return;
+      inp.value = "";
+
+      const nomeMio = (typeof mioProfilo !== "undefined" && mioProfilo.nome) ? mioProfilo.nome : "Tu";
+      const linguaMia = (typeof mioProfilo !== "undefined" && mioProfilo.lingua) ? mioProfilo.lingua : "it";
+      const stanzaMia = (typeof mioProfilo !== "undefined" && mioProfilo.stanza) ? mioProfilo.stanza : "Generale";
+
+      if (box) {
+        const riga = document.createElement("div");
+        riga.style.marginBottom = "4px";
+        riga.innerHTML = `<b>${nomeMio} (Tu):</b> ${testo}`;
+        box.appendChild(riga);
+        box.scrollTop = box.scrollHeight;
+      }
+
+      let testoUniv = testo;
+      if (typeof traduciTesto === "function") {
+        try {
+          testoUniv = await traduciTesto(testo, linguaMia, "en");
+        } catch (e) {}
+      }
+
+      window.socket.emit("messaggio_universale", {
+        mittente: nomeMio,
+        stanza: stanzaMia,
+        testoUniversale: testoUniv,
+        terminiProtetti: []
+      });
+    }
+
+    if (btn && !btn.dataset.lupusCollegato) {
+      btn.dataset.lupusCollegato = "1";
+      btn.addEventListener("click", (e) => {
+        e.preventDefault();
+        spedisciMessaggioLupus();
+      });
+    }
+
+    if (inp && !inp.dataset.lupusCollegato) {
+      inp.dataset.lupusCollegato = "1";
+      inp.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          spedisciMessaggioLupus();
+        }
+      });
+    }
+  }
+
   window.addEventListener("DOMContentLoaded", () => {
     collegaEventiBottoniLupus();
     collegaSocketLupus();
+    setTimeout(inizializzaChatELingueLupus, 800);
+    setTimeout(inizializzaChatELingueLupus, 2000);
   });
 })();
+
