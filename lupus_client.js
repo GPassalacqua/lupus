@@ -64,6 +64,27 @@
     if (btnBot) btnBot.addEventListener("click", () => {
       if (window.socket) window.socket.emit("lupus_riempi_bot");
     });
+
+    const btnTornaHub = document.getElementById("btn-torna-hub");
+    if (btnTornaHub) {
+      btnTornaHub.addEventListener("click", (e) => {
+        e.preventDefault();
+        const params = new URLSearchParams(window.location.search);
+        const nome = (typeof mioProfilo !== "undefined" && mioProfilo.nome)
+          ? mioProfilo.nome
+          : (params.get("nick") || "");
+        const lingua = (typeof mioProfilo !== "undefined" && mioProfilo.lingua)
+          ? mioProfilo.lingua
+          : (params.get("lang") || "it");
+
+        const q = new URLSearchParams();
+        if (nome) q.set("nick", nome);
+        if (lingua) q.set("lang", lingua);
+
+        const baseHub = "https://" + "gpass.altervista" + ".org/Giochi/";
+        window.location.href = q.toString() ? (baseHub + "?" + q.toString()) : baseHub;
+      });
+    }
   }
 
   let tentativiAttesaSocket = 0;
