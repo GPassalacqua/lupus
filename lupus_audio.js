@@ -1,12 +1,19 @@
 /* Percorso: G:\MieiGiochi\lupus\lupus_audio.js */
 const LupusAudio = {
-  ottieniContesto() {
-    if (localStorage.getItem("audioChatAttivo") === "0") return null;
+  ctx: null,
+
+  sblocca() {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return null;
     if (!this.ctx) this.ctx = new AudioCtx();
-    if (this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
+    if (this.ctx.state === "suspended") {
+      this.ctx.resume().catch(() => {});
+    }
     return this.ctx;
+  },
+
+  ottieniContesto() {
+    return this.sblocca();
   },
 
   suonaRogoConGemiti() {
@@ -14,7 +21,6 @@ const LupusAudio = {
     if (!ctx) return;
     const adesso = ctx.currentTime;
 
-    // 1. Crepitio e ruggito delle fiamme (rumore filtrato per 4.5 secondi)
     const durataFuoco = 4.5;
     const bufferSize = Math.floor(ctx.sampleRate * durataFuoco);
     const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
@@ -41,8 +47,7 @@ const LupusAudio = {
     gainFuoco.connect(ctx.destination);
     rumore.start(adesso);
 
-    // 2. Tre gemiti di dolore vocali discendenti del condannato
-    const tempiGemiti = [0.5, 1.9, 3.2];
+    const tempiGemiti = new Array(0.5, 1.9, 3.2);
     tempiGemiti.forEach((offset, idx) => {
       const t0 = adesso + offset;
       const osc = ctx.createOscillator();
@@ -77,7 +82,6 @@ const LupusAudio = {
     if (!ctx) return;
     const adesso = ctx.currentTime;
 
-    // Detonazione secca + eco
     const durata = 1.1;
     const bufferSize = Math.floor(ctx.sampleRate * durata);
     const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
@@ -104,3 +108,6 @@ const LupusAudio = {
     sorgente.start(adesso);
   }
 };
+
+document.addEventListener("pointerdown", () => LupusAudio.sblocca(), { once: true });
+document.addEventListener("keydown", () => LupusAudio.sblocca(), { once: true });

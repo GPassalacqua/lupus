@@ -146,6 +146,7 @@
       });
     }
 
+/* seconda parte lupus_client.js  */
     window.socket.on("utenti_stanza", () => {
       if (typeof altriUtentiPresenti !== "undefined") altriUtentiPresenti = true;
     });
@@ -389,11 +390,61 @@
     }
   }
 
+  function inizializzaAmiciLupus() {
+    const pannello = document.getElementById("pannello-amici-flottante");
+    const btnApri = document.getElementById("btn-apri-amici-gioco");
+    const btnChiudi = document.getElementById("btn-chiudi-amici-gioco");
+    const btnAdd1 = document.getElementById("btn-aggiungi-amico-manuale");
+    const btnAdd2 = document.getElementById("btn-aggiungi-amico-pannello");
+
+    function chiediEAggiungiAmico() {
+      const nick = prompt("Inserisci il Nickname dell'amico da aggiungere:");
+      if (!nick || !nick.trim()) return;
+      if (typeof aggiungiAmico === "function") {
+        aggiungiAmico(nick.trim());
+      } else {
+        const raw = localStorage.getItem("chatAlleanzaAmici");
+        const arr = raw ? JSON.parse(raw) : new Array();
+        if (!arr.some((a) => a.toLowerCase() === nick.trim().toLowerCase())) {
+          arr.push(nick.trim().slice(0, 15));
+          localStorage.setItem("chatAlleanzaAmici", JSON.stringify(arr));
+        }
+      }
+      if (typeof aggiornaBarraAmiciUI === "function") aggiornaBarraAmiciUI();
+      if (pannello) pannello.style.display = "flex";
+    }
+
+    if (btnApri && pannello) {
+      btnApri.addEventListener("click", () => {
+        const aperto = pannello.style.display === "flex";
+        pannello.style.display = aperto ? "none" : "flex";
+        if (!aperto && typeof aggiornaBarraAmiciUI === "function") {
+          aggiornaBarraAmiciUI();
+          if (typeof richiediStatoAmici === "function") richiediStatoAmici();
+        }
+      });
+    }
+
+    if (btnChiudi && pannello) {
+      btnChiudi.addEventListener("click", () => {
+        pannello.style.display = "none";
+      });
+    }
+
+    if (btnAdd1) btnAdd1.addEventListener("click", chiediEAggiungiAmico);
+    if (btnAdd2) btnAdd2.addEventListener("click", chiediEAggiungiAmico);
+
+    if (typeof aggiornaBarraAmiciUI === "function") aggiornaBarraAmiciUI();
+  }
+
   window.addEventListener("DOMContentLoaded", () => {
     collegaEventiBottoniLupus();
     collegaSocketLupus();
+    inizializzaAmiciLupus();
     setTimeout(inizializzaChatELingueLupus, 800);
     setTimeout(inizializzaChatELingueLupus, 2000);
+    setTimeout(() => {
+      if (typeof aggiornaBarraAmiciUI === "function") aggiornaBarraAmiciUI();
+    }, 1500);
   });
 })();
-

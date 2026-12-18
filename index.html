@@ -78,15 +78,25 @@
           <a href="https://wikimedia.org" target="_blank" rel="noopener" class="btn-dona conoscenza" title="Wikipedia" data-ui>Conoscenza</a>
           <a href="https://emergency.it" target="_blank" rel="noopener" class="btn-dona pace" title="Emergency" data-ui>Pace</a>
         </div>
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-          <b data-ui>I tuoi Amici:</b>
-          <button type="button" id="btn-aggiungi-amico-manuale" style="padding:2px 6px; font-size:0.8em;">+ Amico</button>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button type="button" id="btn-apri-amici-gioco" style="flex:1; background:#0284c7; font-weight:bold;" data-ui>Amici</button>
+          <button type="button" id="btn-aggiungi-amico-manuale" style="background:#16a34a; font-weight:bold;" data-ui>+ Amico</button>
         </div>
-        <div id="box-lista-amici"></div>
       </div>
     </div>
   </div>
 
+  <div id="pannello-amici-flottante" style="display:none; position:fixed; bottom:56px; right:280px; width:320px; max-width:92vw; max-height:360px; background:#f8fafc; color:#0f172a; border:2px solid #0284c7; border-radius:10px; box-shadow:0 8px 24px rgba(0,0,0,0.45); z-index:9998; flex-direction:column; padding:10px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #cbd5e1; padding-bottom:6px; margin-bottom:8px;">
+      <strong data-ui>I tuoi Amici</strong>
+      <div style="display:flex; gap:6px;">
+        <button type="button" id="btn-aggiungi-amico-pannello" style="background:#16a34a; padding:3px 8px;" data-ui>+ Aggiungi</button>
+        <button type="button" id="btn-chiudi-amici-gioco" style="background:#dc2626; padding:3px 8px;">X</button>
+      </div>
+    </div>
+    <div id="box-lista-amici" style="flex:1; overflow-y:auto; display:flex; flex-wrap:wrap; align-content:flex-start; gap:4px; min-height:140px;"></div>
+  </div>
+  
   <button type="button" id="btn-apri-chat-gioco" class="btn-apri-chat-gioco">
     <span>Chat</span>
     <span id="badge-nuovi-msg" class="badge-nuovi-msg">0</span>
