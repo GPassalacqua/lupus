@@ -79,7 +79,7 @@ const CittaMappa = {
         ctx.fillStyle = "#ffffff";
         ctx.font = "9px sans-serif";
         ctx.textAlign = "center";
-        ctx.fillText(ab.nome.slice(0, 10), c.x, c.y + 21);
+        ctx.fillText(ab.nome.slice(0, 15), c.x, c.y + 21);
       }
     }
   },

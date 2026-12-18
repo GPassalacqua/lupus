@@ -232,7 +232,7 @@ const CittaLupus = {
     ctx.fillStyle = "#ffffff";
     ctx.font = "bold 9px sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText(g.nome.slice(0, 10), x, y - 25);
+    ctx.fillText(g.nome.slice(0, 15), x, y - 25);
   }
 };
 
