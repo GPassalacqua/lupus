@@ -156,8 +156,8 @@ const CittaLupus = {
     ctx.lineTo(x + 3 + oscillaGambe, y + 11);
     ctx.stroke();
 
-    // Tunica fiabesca svasata
-    ctx.fillStyle = modoLupoNotturno ? "#dc2626" : a.coloreTunica;
+    // Tunica fiabesca con colore casuale dell'attore (anche di notte per i lupi)
+    ctx.fillStyle = a.coloreTunica;
     ctx.beginPath();
     ctx.moveTo(x - 4, y - 7);
     ctx.lineTo(x + 4, y - 7);
@@ -171,7 +171,7 @@ const CittaLupus = {
     ctx.fillRect(x - 5, y - 2, 10, 2);
 
     // Braccia multicolorate
-    ctx.strokeStyle = modoLupoNotturno ? "#fca5a5" : a.coloreCappello;
+    ctx.strokeStyle = a.coloreCappello;
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(x - 4, y - 6);
@@ -187,9 +187,8 @@ const CittaLupus = {
     ctx.fill();
 
     // Cappello di foggia fiabesca (4 varianti)
-    ctx.fillStyle = modoLupoNotturno ? "#7f1d1d" : a.coloreCappello;
+    ctx.fillStyle = a.coloreCappello;
     if (a.stileCappello === 0) {
-      // Cappello a punta da mago/fata
       ctx.beginPath();
       ctx.moveTo(x - 6, y - 14);
       ctx.lineTo(x, y - 24);
@@ -197,7 +196,6 @@ const CittaLupus = {
       ctx.closePath();
       ctx.fill();
     } else if (a.stileCappello === 1) {
-      // Cappello da menestrello con piuma
       ctx.fillRect(x - 5, y - 17, 10, 3.5);
       ctx.strokeStyle = "#ffffff";
       ctx.lineWidth = 1.5;
@@ -206,7 +204,6 @@ const CittaLupus = {
       ctx.lineTo(x + 7, y - 23);
       ctx.stroke();
     } else if (a.stileCappello === 2) {
-      // Cappuccio da folletto ricurvo
       ctx.beginPath();
       ctx.moveTo(x - 4.5, y - 14);
       ctx.quadraticCurveTo(x - 2, y - 23, x + 6, y - 20);
@@ -214,7 +211,6 @@ const CittaLupus = {
       ctx.closePath();
       ctx.fill();
     } else {
-      // Coroncina dorata
       ctx.fillStyle = "#facc15";
       ctx.beginPath();
       ctx.moveTo(x - 4, y - 14);
