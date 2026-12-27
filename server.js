@@ -29,8 +29,29 @@ function aggiornaListaStanza(stanza) {
   io.to(stanza).emit("utenti_stanza", presenti);
 }
 
+app.get("/api/stanze", (req, res) => {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  const elenco = [];
+  for (const [nomeStanza, info] of stanzeAttive.entries()) {
+    if (nomeStanza === "Generale") continue;
+    let count = 0;
+    for (const u of utentiConnessi.values()) {
+      if (u.stanza === nomeStanza && !u.isBot) count++;
+    }
+    elenco.push({ nome: nomeStanza, giocatori: count, protetta: Boolean(info.password) });
+  }
+  res.json(elenco);
+});
+
 io.on("connection", (socket) => {
   registraEventiLupus(io, socket, utentiConnessi, aggiornaListaStanza);
+
+  socket.on("cambia_lingua", (nuovaLingua) => {
+    const u = utentiConnessi.get(socket.id);
+    if (u && nuovaLingua) {
+      u.lingua = String(nuovaLingua).trim().toLowerCase();
+    }
+  });
 
   socket.on("registra_e_entra", ({ nome, lingua, avatar, stanza, password }) => {
     const nomeOk = (nome || "Ospite").trim().slice(0, 15);

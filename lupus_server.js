@@ -258,9 +258,9 @@ function registraEventiLupus(io, socket, utentiConnessi, aggiornaUtentiStanza) {
     }
 
     let presenti = Array.from(utentiConnessi.values()).filter((item) => item.stanza === u.stanza);
-    if (presenti.length < 4) {
+    if (presenti.length < 30) {
       let num = presenti.length + 1;
-      while (presenti.length < 10) {
+      while (presenti.length < 30) {
         const botId = "bot_" + num + "_" + Date.now();
         const nuovoBot = { id: botId, nome: "Abitante " + num, stanza: u.stanza, lingua: "it", isBot: true };
         utentiConnessi.set(botId, nuovoBot);

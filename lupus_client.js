@@ -320,9 +320,14 @@
         popolaSelectLingue("it");
       }
       const params = new URLSearchParams(window.location.search);
-      const langIniziale = (params.get("lang") || "it").toLowerCase();
+      const langIniziale = (params.get("lang") || localStorage.getItem("hub_lang") || "it").toLowerCase();
+      sessionStorage.removeItem("linguaSessioneTemp");
       if (selLingua.options.length > 0) {
         selLingua.value = langIniziale;
+      }
+      if (typeof mioProfilo !== "undefined") mioProfilo.lingua = langIniziale;
+      if (typeof applicaLinguaInterfaccia === "function") {
+        applicaLinguaInterfaccia(langIniziale, false);
       }
       selLingua.addEventListener("change", () => {
         const scelta = selLingua.value;
