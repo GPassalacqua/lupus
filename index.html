@@ -47,7 +47,8 @@
 
       <div id="barra-inferiore-mappa">
         <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-          <a href="/hub/" id="btn-torna-hub" style="background:#0f766e; color:#fff; padding:6px 10px; border-radius:6px; text-decoration:none; font-weight:bold; font-size:12px;" data-ui>Sala Giochi</a>
+          <button type="button" id="btn-torna-hub" onclick="window.location.href = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? '/' : 'https://gpass.altervista.org/Giochi';" style="background:#0f766e; color:#fff; border:none; padding:6px 10px; border-radius:6px;" data-ui>Sala Giochi</button>
+<!--          <a href="/hub/" id="btn-torna-hub" style="background:#0f766e; color:#fff; padding:6px 10px; border-radius:6px; text-decoration:none; font-weight:bold; font-size:12px;" data-ui>Sala Giochi</a>   -->
           <button type="button" id="btn-nuovo-tavolo-lupus" style="background:#475569; font-weight:bold;" data-ui>+ Tavolo</button>
           <button type="button" id="btn-apri-amici-gioco" style="background:#0284c7; font-weight:bold;" data-ui>Amici</button>
           <button type="button" id="btn-aggiungi-amico-manuale" style="background:#16a34a; font-weight:bold;" data-ui>+ Amico</button>
